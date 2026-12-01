@@ -1,0 +1,2969 @@
+{
+  "info": {
+    "name": "Ummat IT House Backend APIs",
+    "description": "API documentation and test requests generated from the mounted Express routes. Base URL: http://localhost:5001. Authentication order: register or log in, save the returned JWT into token/studentToken, then run protected requests. Admin requests use adminToken and require a separate test admin account. Successful writes use clearly tagged UITEST data and should be checked in MongoDB Compass. DELETE requests target disposable fixtures. No payment is simulated.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    {
+      "key": "baseUrl",
+      "value": "http://localhost:5001"
+    },
+    {
+      "key": "runTag",
+      "value": "UITEST-20261127093648"
+    },
+    {
+      "key": "token",
+      "value": ""
+    },
+    {
+      "key": "studentToken",
+      "value": ""
+    },
+    {
+      "key": "adminToken",
+      "value": ""
+    },
+    {
+      "key": "studentEmail",
+      "value": "student.uitest-20261127093648@example.test"
+    },
+    {
+      "key": "studentPassword",
+      "value": "Student-UITEST-20261127093648-Pass9!"
+    },
+    {
+      "key": "studentNewPassword",
+      "value": "Reset-UITEST-20261127093648-Pass9!"
+    },
+    {
+      "key": "adminEmail",
+      "value": "admin.uitest-20261127093648@example.test"
+    },
+    {
+      "key": "adminPassword",
+      "value": "Admin-UITEST-20261127093648-Pass9!"
+    },
+    {
+      "key": "courseId",
+      "value": ""
+    },
+    {
+      "key": "deleteCourseId",
+      "value": ""
+    },
+    {
+      "key": "enrollmentId",
+      "value": ""
+    },
+    {
+      "key": "lessonId",
+      "value": ""
+    },
+    {
+      "key": "deleteLessonId",
+      "value": ""
+    },
+    {
+      "key": "productId",
+      "value": ""
+    },
+    {
+      "key": "deleteProductId",
+      "value": ""
+    },
+    {
+      "key": "cartProductId",
+      "value": ""
+    },
+    {
+      "key": "orderId",
+      "value": ""
+    },
+    {
+      "key": "contactId",
+      "value": ""
+    },
+    {
+      "key": "faqId",
+      "value": ""
+    },
+    {
+      "key": "testimonialId",
+      "value": ""
+    },
+    {
+      "key": "resetToken",
+      "value": ""
+    }
+  ],
+  "item": [
+    {
+      "name": "Authentication APIs",
+      "item": [
+        {
+          "name": "Register student",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/api/auth/register",
+            "description": "Implemented route: POST /api/auth/register\nExpected HTTP status: 201.\nNo bearer token is required.\nA sample JSON body is included.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Postman Test Student\",\n  \"email\": \"{{studentEmail}}\",\n  \"password\": \"{{studentPassword}}\",\n  \"phone\": \"+920000000001\",\n  \"role\": \"student\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP status 201\", function () { pm.response.to.have.status(201); });",
+                  "pm.test(\"Response is JSON\", function () { pm.response.to.be.json; });",
+                  "pm.test(\"Response has a JSON object\", function () { pm.expect(pm.response.json()).to.be.an(\"object\"); });",
+                  "pm.environment.set(\"studentToken\", pm.response.json().token); pm.environment.set(\"token\", pm.response.json().token);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Reject duplicate registration",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/api/auth/register",
+            "description": "Implemented route: POST /api/auth/register\nExpected HTTP status: 409.\nNo bearer token is required.\nA sample JSON body is included.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Postman Test Student\",\n  \"email\": \"{{studentEmail}}\",\n  \"password\": \"{{studentPassword}}\",\n  \"role\": \"student\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP status 409\", function () { pm.response.to.have.status(409); });",
+                  "pm.test(\"Response is JSON\", function () { pm.response.to.be.json; });",
+                  "pm.test(\"Response has a JSON object\", function () { pm.expect(pm.response.json()).to.be.an(\"object\"); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Reject missing registration fields",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/api/auth/register",
+            "description": "Implemented route: POST /api/auth/register\nExpected HTTP status: 400.\nNo bearer token is required.\nA sample JSON body is included.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"missing-fields@example.test\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP status 400\", function () { pm.response.to.have.status(400); });",
+                  "pm.test(\"Response is JSON\", function () { pm.response.to.be.json; });",
+                  "pm.test(\"Response has a JSON object\", function () { pm.expect(pm.response.json()).to.be.an(\"object\"); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Reject invalid email",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/api/auth/register",
+            "description": "Implemented route: POST /api/auth/register\nExpected HTTP status: 400.\nNo bearer token is required.\nA sample JSON body is included.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Invalid Test\",\n  \"email\": \"invalid-email\",\n  \"password\": \"SomePassword9!\",\n  \"role\": \"student\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP status 400\", function () { pm.response.to.have.status(400); });",
+                  "pm.test(\"Response is JSON\", function () { pm.response.to.be.json; });",
+                  "pm.test(\"Response has a JSON object\", function () { pm.expect(pm.response.json()).to.be.an(\"object\"); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Login student",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/api/auth/login",
+            "description": "Implemented route: POST /api/auth/login\nExpected HTTP status: 200.\nNo bearer token is required.\nA sample JSON body is included.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"{{studentEmail}}\",\n  \"password\": \"{{studentPassword}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP status 200\", function () { pm.response.to.have.status(200); });",
+                  "pm.test(\"Response is JSON\", function () { pm.response.to.be.json; });",
+                  "pm.test(\"Response has a JSON object\", function () { pm.expect(pm.response.json()).to.be.an(\"object\"); });",
+                  "pm.environment.set(\"studentToken\", pm.response.json().token); pm.environment.set(\"token\", pm.response.json().token);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Reject incorrect password",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/api/auth/login",
+            "description": "Implemented route: POST /api/auth/login\nExpected HTTP status: 401.\nNo bearer token is required.\nA sample JSON body is included.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"{{studentEmail}}\",\n  \"password\": \"WrongPassword9!\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP status 401\", function () { pm.response.to.have.status(401); });",
+                  "pm.test(\"Response is JSON\", function () { pm.response.to.be.json; });",
+                  "pm.test(\"Response has a JSON object\", function () { pm.expect(pm.response.json()).to.be.an(\"object\"); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Get profile",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{studentToken}}"
+              }
+            ],
+            "url": "{{baseUrl}}/api/auth/profile",
+            "description": "Implemented route: GET /api/auth/profile\nExpected HTTP status: 200.\nBearer token required (studentToken environment variable)."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP status 200\", function () { pm.response.to.have.status(200); });",
+                  "pm.test(\"Response is JSON\", function () { pm.response.to.be.json; });",
+                  "pm.test(\"Response has a JSON object\", function () { pm.expect(pm.response.json()).to.be.an(\"object\"); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Update profile",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{studentToken}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/api/auth/profile",
+            "description": "Implemented route: PATCH /api/auth/profile\nExpected HTTP status: 200.\nBearer token required (studentToken environment variable).\nA sample JSON body is included.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Postman Test Student Updated\",\n  \"phone\": \"+920000000002\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP status 200\", function () { pm.response.to.have.status(200); });",
+                  "pm.test(\"Response is JSON\", function () { pm.response.to.be.json; });",
+                  "pm.test(\"Response has a JSON object\", function () { pm.expect(pm.response.json()).to.be.an(\"object\"); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Request password reset",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/api/auth/forgot-password",
+            "description": "Implemented route: POST /api/auth/forgot-password\nExpected HTTP status: 202.\nNo bearer token is required.\nA sample JSON body is included.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"{{studentEmail}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP status 202\", function () { pm.response.to.have.status(202); });",
+                  "pm.test(\"Response is JSON\", function () { pm.response.to.be.json; });",
+                  "pm.test(\"Response has a JSON object\", function () { pm.expect(pm.response.json()).to.be.an(\"object\"); });",
+                  "if (pm.response.json().developmentResetToken) pm.environment.set(\"resetToken\", pm.response.json().developmentResetToken);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Reset password (development token)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/api/auth/reset-password",
+            "description": "Implemented route: POST /api/auth/reset-password\nExpected HTTP status: 200.\nNo bearer token is required.\nA sample JSON body is included.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"token\": \"{{resetToken}}\",\n  \"password\": \"{{studentNewPassword}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP status 200\", function () { pm.response.to.have.status(200); });",
+                  "pm.test(\"Response is JSON\", function () { pm.response.to.be.json; });",
+                  "pm.test(\"Response has a JSON object\", function () { pm.expect(pm.response.json()).to.be.an(\"object\"); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Login with reset password",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/api/auth/login",
+            "description": "Implemented route: POST /api/auth/login\nExpected HTTP status: 200.\nNo bearer token is required.\nA sample JSON body is included.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"{{studentEmail}}\",\n  \"password\": \"{{studentNewPassword}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP status 200\", function () { pm.response.to.have.status(200); });",
+                  "pm.test(\"Response is JSON\", function () { pm.response.to.be.json; });",
+                  "pm.test(\"Response has a JSON object\", function () { pm.expect(pm.response.json()).to.be.an(\"object\"); });",
+                  "pm.environment.set(\"studentToken\", pm.response.json().token); pm.environment.set(\"token\", pm.response.json().token);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Login admin test account",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/api/auth/login",
+            "description": "Implemented route: POST /api/auth/login\nExpected HTTP status: 200.\nNo bearer token is required.\nA sample JSON body is included.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"{{adminEmail}}\",\n  \"password\": \"{{adminPassword}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP status 200\", function () { pm.response.to.have.status(200); });",
+                  "pm.test(\"Response is JSON\", function () { pm.response.to.be.json; });",
+                  "pm.test(\"Response has a JSON object\", function () { pm.expect(pm.response.json()).to.be.an(\"object\"); });",
+                  "pm.environment.set(\"adminToken\", pm.response.json().token);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Logout (stateless)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{studentToken}}"
+              }
+            ],
+            "url": "{{baseUrl}}/api/auth/logout",
+            "description": "Implemented route: POST /api/auth/logout\nExpected HTTP status: 200.\nBearer token required (studentToken environment variable)."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP status 200\", function () { pm.response.to.have.status(200); });",
+                  "pm.test(\"Response is JSON\", function () { pm.response.to.be.json; });",
+                  "pm.test(\"Response has a JSON object\", function () { pm.expect(pm.response.json()).to.be.an(\"object\"); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Reject missing bearer token",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{missingToken}}"
+              }
+            ],
+            "url": "{{baseUrl}}/api/auth/profile",
+            "description": "Implemented route: GET /api/auth/profile\nExpected HTTP status: 401.\nBearer token required (missingToken environment variable)."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP status 401\", function () { pm.response.to.have.status(401); });",
+                  "pm.test(\"Response is JSON\", function () { pm.response.to.be.json; });",
+                  "pm.test(\"Response has a JSON object\", function () { pm.expect(pm.response.json()).to.be.an(\"object\"); });"
+                ]
+              }
+            }
+          ]
+        }
+      ],
+      "description": "Ummat IT House Authentication APIs requests. Endpoints and expected response status are documented on each request."
+    },
+    {
+      "name": "Course APIs",
+      "item": [
+        {
+          "name": "List published courses",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/api/courses?limit=100",
+            "description": "Implemented route: GET /api/courses?limit=100\nExpected HTTP status: 200.\nNo bearer token is required."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP status 200\", function () { pm.response.to.have.status(200); });",
+                  "pm.test(\"Response is JSON\", function () { pm.response.to.be.json; });",
+                  "pm.test(\"Response has a JSON object\", function () { pm.expect(pm.response.json()).to.be.an(\"object\"); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Reject invalid course id",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/api/courses/not-a-mongo-id",
+            "description": "Implemented route: GET /api/courses/not-a-mongo-id\nExpected HTTP status: 400.\nNo bearer token is required."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP status 400\", function () { pm.response.to.have.status(400); });",
+                  "pm.test(\"Response is JSON\", function () { pm.response.to.be.json; });",
+                  "pm.test(\"Response has a JSON object\", function () { pm.expect(pm.response.json()).to.be.an(\"object\"); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Admin list all courses",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{adminToken}}"
+              }
+            ],
+            "url": "{{baseUrl}}/api/courses/admin/all",
+            "description": "Implemented route: GET /api/courses/admin/all\nExpected HTTP status: 200.\nBearer token required (adminToken environment variable)."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP status 200\", function () { pm.response.to.have.status(200); });",
+                  "pm.test(\"Response is JSON\", function () { pm.response.to.be.json; });",
+                  "pm.test(\"Response has a JSON object\", function () { pm.expect(pm.response.json()).to.be.an(\"object\"); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Create course",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{adminToken}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/api/courses",
+            "description": "Implemented route: POST /api/courses\nExpected HTTP status: 201.\nBearer token required (adminToken environment variable).\nA sample JSON body is included.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"title\": \"Postman Course {{runTag}}\",\n  \"description\": \"Automated API test course record.\",\n  \"image\": \"https://example.test/course.png\",\n  \"category\": \"Web Development\",\n  \"price\": 1200,\n  \"duration\": \"4 weeks\",\n  \"level\": \"Beginner\",\n  \"instructor\": \"API Test Instructor\",\n  \"syllabus\": [\n    \"Test topic one\",\n    \"Test topic two\"\n  ],\n  \"learningMethod\": \"Online test fixture\",\n  \"isPublished\": true\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP status 201\", function () { pm.response.to.have.status(201); });",
+                  "pm.test(\"Response is JSON\", function () { pm.response.to.be.json; });",
+                  "pm.test(\"Response has a JSON object\", function () { pm.expect(pm.response.json()).to.be.an(\"object\"); });",
+                  "pm.environment.set(\"courseId\", pm.response.json().course._id);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Read created course",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/api/courses/{{courseId}}",
+            "description": "Implemented route: GET /api/courses/{{courseId}}\nExpected HTTP status: 200.\nNo bearer token is required."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP status 200\", function () { pm.response.to.have.status(200); });",
+                  "pm.test(\"Response is JSON\", function () { pm.response.to.be.json; });",
+                  "pm.test(\"Response has a JSON object\", function () { pm.expect(pm.response.json()).to.be.an(\"object\"); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Admin list confirms created course",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{adminToken}}"
+              }
+            ],
+            "url": "{{baseUrl}}/api/courses/admin/all",
+            "description": "Implemented route: GET /api/courses/admin/all\nExpected HTTP status: 200.\nBearer token required (adminToken environment variable)."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP status 200\", function () { pm.response.to.have.status(200); });",
+                  "pm.test(\"Response is JSON\", function () { pm.response.to.be.json; });",
+                  "pm.test(\"Response has a JSON object\", function () { pm.expect(pm.response.json()).to.be.an(\"object\"); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Update course",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{adminToken}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/api/courses/{{courseId}}",
+            "description": "Implemented route: PATCH /api/courses/{{courseId}}\nExpected HTTP status: 200.\nBearer token required (adminToken environment variable).\nA sample JSON body is included.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"price\": 1350,\n  \"learningMethod\": \"Updated API test fixture\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP status 200\", function () { pm.response.to.have.status(200); });",
+                  "pm.test(\"Response is JSON\", function () { pm.response.to.be.json; });",
+                  "pm.test(\"Response has a JSON object\", function () { pm.expect(pm.response.json()).to.be.an(\"object\"); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Create disposable course for delete test",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{adminToken}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/api/courses",
+            "description": "Implemented route: POST /api/courses\nExpected HTTP status: 201.\nBearer token required (adminToken environment variable).\nA sample JSON body is included.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"title\": \"Delete Test {{runTag}}\",\n  \"description\": \"Automated API test course record.\",\n  \"image\": \"https://example.test/course.png\",\n  \"category\": \"Web Development\",\n  \"price\": 1200,\n  \"duration\": \"4 weeks\",\n  \"level\": \"Beginner\",\n  \"instructor\": \"API Test Instructor\",\n  \"syllabus\": [\n    \"Test topic one\",\n    \"Test topic two\"\n  ],\n  \"learningMethod\": \"Online test fixture\",\n  \"isPublished\": true,\n  \"slug\": \"delete-test-{{runTag}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP status 201\", function () { pm.response.to.have.status(201); });",
+                  "pm.test(\"Response is JSON\", function () { pm.response.to.be.json; });",
+                  "pm.test(\"Response has a JSON object\", function () { pm.expect(pm.response.json()).to.be.an(\"object\"); });",
+                  "pm.environment.set(\"deleteCourseId\", pm.response.json().course._id);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Delete disposable course",
+          "request": {
+            "method": "DELETE",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{adminToken}}"
+              }
+            ],
+            "url": "{{baseUrl}}/api/courses/{{deleteCourseId}}",
+            "description": "Implemented route: DELETE /api/courses/{{deleteCourseId}}\nExpected HTTP status: 200.\nBearer token required (adminToken environment variable)."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP status 200\", function () { pm.response.to.have.status(200); });",
+                  "pm.test(\"Response is JSON\", function () { pm.response.to.be.json; });",
+                  "pm.test(\"Response has a JSON object\", function () { pm.expect(pm.response.json()).to.be.an(\"object\"); });"
+                ]
+              }
+            }
+          ]
+        }
+      ],
+      "description": "Ummat IT House Course APIs requests. Endpoints and expected response status are documented on each request."
+    },
+    {
+      "name": "Enrollment APIs",
+      "item": [
+        {
+          "name": "Enroll student",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{studentToken}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/api/enrollments",
+            "description": "Implemented route: POST /api/enrollments\nExpected HTTP status: 201.\nBearer token required (studentToken environment variable).\nA sample JSON body is included.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"courseId\": \"{{courseId}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP status 201\", function () { pm.response.to.have.status(201); });",
+                  "pm.test(\"Response is JSON\", function () { pm.response.to.be.json; });",
+                  "pm.test(\"Response has a JSON object\", function () { pm.expect(pm.response.json()).to.be.an(\"object\"); });",
+                  "pm.environment.set(\"enrollmentId\", pm.response.json().enrollment._id);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Reject duplicate enrollment",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{studentToken}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/api/enrollments",
+            "description": "Implemented route: POST /api/enrollments\nExpected HTTP status: 409.\nBearer token required (studentToken environment variable).\nA sample JSON body is included.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"courseId\": \"{{courseId}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP status 409\", function () { pm.response.to.have.status(409); });",
+                  "pm.test(\"Response is JSON\", function () { pm.response.to.be.json; });",
+                  "pm.test(\"Response has a JSON object\", function () { pm.expect(pm.response.json()).to.be.an(\"object\"); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "List my enrollments",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{studentToken}}"
+              }
+            ],
+            "url": "{{baseUrl}}/api/enrollments/mine",
+            "description": "Implemented route: GET /api/enrollments/mine\nExpected HTTP status: 200.\nBearer token required (studentToken environment variable)."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP status 200\", function () { pm.response.to.have.status(200); });",
+                  "pm.test(\"Response is JSON\", function () { pm.response.to.be.json; });",
+                  "pm.test(\"Response has a JSON object\", function () { pm.expect(pm.response.json()).to.be.an(\"object\"); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Student dashboard",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{studentToken}}"
+              }
+            ],
+            "url": "{{baseUrl}}/api/enrollments/dashboard",
+            "description": "Implemented route: GET /api/enrollments/dashboard\nExpected HTTP status: 200.\nBearer token required (studentToken environment variable)."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP status 200\", function () { pm.response.to.have.status(200); });",
+                  "pm.test(\"Response is JSON\", function () { pm.response.to.be.json; });",
+                  "pm.test(\"Response has a JSON object\", function () { pm.expect(pm.response.json()).to.be.an(\"object\"); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Admin list enrollments",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{adminToken}}"
+              }
+            ],
+            "url": "{{baseUrl}}/api/enrollments",
+            "description": "Implemented route: GET /api/enrollments\nExpected HTTP status: 200.\nBearer token required (adminToken environment variable)."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP status 200\", function () { pm.response.to.have.status(200); });",
+                  "pm.test(\"Response is JSON\", function () { pm.response.to.be.json; });",
+                  "pm.test(\"Response has a JSON object\", function () { pm.expect(pm.response.json()).to.be.an(\"object\"); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Approve enrollment",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{adminToken}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/api/enrollments/{{enrollmentId}}",
+            "description": "Implemented route: PATCH /api/enrollments/{{enrollmentId}}\nExpected HTTP status: 200.\nBearer token required (adminToken environment variable).\nA sample JSON body is included.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"status\": \"approved\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP status 200\", function () { pm.response.to.have.status(200); });",
+                  "pm.test(\"Response is JSON\", function () { pm.response.to.be.json; });",
+                  "pm.test(\"Response has a JSON object\", function () { pm.expect(pm.response.json()).to.be.an(\"object\"); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Reject invalid enrollment id",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{adminToken}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/api/enrollments/not-a-mongo-id",
+            "description": "Implemented route: PATCH /api/enrollments/not-a-mongo-id\nExpected HTTP status: 400.\nBearer token required (adminToken environment variable).\nA sample JSON body is included.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"status\": \"approved\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP status 400\", function () { pm.response.to.have.status(400); });",
+                  "pm.test(\"Response is JSON\", function () { pm.response.to.be.json; });",
+                  "pm.test(\"Response has a JSON object\", function () { pm.expect(pm.response.json()).to.be.an(\"object\"); });"
+                ]
+              }
+            }
+          ]
+        }
+      ],
+      "description": "Ummat IT House Enrollment APIs requests. Endpoints and expected response status are documented on each request."
+    },
+    {
+      "name": "Lesson APIs",
+      "item": [
+        {
+          "name": "Create lesson",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{adminToken}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/api/lessons",
+            "description": "Implemented route: POST /api/lessons\nExpected HTTP status: 201.\nBearer token required (adminToken environment variable).\nA sample JSON body is included.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"courseId\": \"{{courseId}}\",\n  \"title\": \"Postman lesson {{runTag}}\",\n  \"description\": \"Automated test lesson\",\n  \"order\": 1,\n  \"videoUrl\": \"https://example.test/video\",\n  \"materials\": [\n    {\n      \"title\": \"Test material\",\n      \"url\": \"https://example.test/material.pdf\"\n    }\n  ],\n  \"isPublished\": true\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP status 201\", function () { pm.response.to.have.status(201); });",
+                  "pm.test(\"Response is JSON\", function () { pm.response.to.be.json; });",
+                  "pm.test(\"Response has a JSON object\", function () { pm.expect(pm.response.json()).to.be.an(\"object\"); });",
+                  "pm.environment.set(\"lessonId\", pm.response.json().lesson._id);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "List enrolled course lessons",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{studentToken}}"
+              }
+            ],
+            "url": "{{baseUrl}}/api/lessons/course/{{courseId}}",
+            "description": "Implemented route: GET /api/lessons/course/{{courseId}}\nExpected HTTP status: 200.\nBearer token required (studentToken environment variable)."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP status 200\", function () { pm.response.to.have.status(200); });",
+                  "pm.test(\"Response is JSON\", function () { pm.response.to.be.json; });",
+                  "pm.test(\"Response has a JSON object\", function () { pm.expect(pm.response.json()).to.be.an(\"object\"); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Update lesson",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{adminToken}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/api/lessons/{{lessonId}}",
+            "description": "Implemented route: PATCH /api/lessons/{{lessonId}}\nExpected HTTP status: 200.\nBearer token required (adminToken environment variable).\nA sample JSON body is included.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"title\": \"Updated Postman lesson {{runTag}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP status 200\", function () { pm.response.to.have.status(200); });",
+                  "pm.test(\"Response is JSON\", function () { pm.response.to.be.json; });",
+                  "pm.test(\"Response has a JSON object\", function () { pm.expect(pm.response.json()).to.be.an(\"object\"); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Record lesson progress",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{studentToken}}"
+              }
+            ],
+            "url": "{{baseUrl}}/api/enrollments/{{enrollmentId}}/lessons/{{lessonId}}/complete",
+            "description": "Implemented route: POST /api/enrollments/{{enrollmentId}}/lessons/{{lessonId}}/complete\nExpected HTTP status: 200.\nBearer token required (studentToken environment variable)."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP status 200\", function () { pm.response.to.have.status(200); });",
+                  "pm.test(\"Response is JSON\", function () { pm.response.to.be.json; });",
+                  "pm.test(\"Response has a JSON object\", function () { pm.expect(pm.response.json()).to.be.an(\"object\"); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Create disposable lesson for delete test",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{adminToken}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/api/lessons",
+            "description": "Implemented route: POST /api/lessons\nExpected HTTP status: 201.\nBearer token required (adminToken environment variable).\nA sample JSON body is included.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"courseId\": \"{{courseId}}\",\n  \"title\": \"Delete test lesson {{runTag}}\",\n  \"description\": \"Disposable lesson fixture.\",\n  \"order\": 99,\n  \"isPublished\": true\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP status 201\", function () { pm.response.to.have.status(201); });",
+                  "pm.test(\"Response is JSON\", function () { pm.response.to.be.json; });",
+                  "pm.test(\"Response has a JSON object\", function () { pm.expect(pm.response.json()).to.be.an(\"object\"); });",
+                  "pm.environment.set(\"deleteLessonId\", pm.response.json().lesson._id);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Delete disposable lesson",
+          "request": {
+            "method": "DELETE",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{adminToken}}"
+              }
+            ],
+            "url": "{{baseUrl}}/api/lessons/{{deleteLessonId}}",
+            "description": "Implemented route: DELETE /api/lessons/{{deleteLessonId}}\nExpected HTTP status: 200.\nBearer token required (adminToken environment variable)."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP status 200\", function () { pm.response.to.have.status(200); });",
+                  "pm.test(\"Response is JSON\", function () { pm.response.to.be.json; });",
+                  "pm.test(\"Response has a JSON object\", function () { pm.expect(pm.response.json()).to.be.an(\"object\"); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Reject lesson access without token",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{missingToken}}"
+              }
+            ],
+            "url": "{{baseUrl}}/api/lessons/course/{{courseId}}",
+            "description": "Implemented route: GET /api/lessons/course/{{courseId}}\nExpected HTTP status: 401.\nBearer token required (missingToken environment variable)."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP status 401\", function () { pm.response.to.have.status(401); });",
+                  "pm.test(\"Response is JSON\", function () { pm.response.to.be.json; });",
+                  "pm.test(\"Response has a JSON object\", function () { pm.expect(pm.response.json()).to.be.an(\"object\"); });"
+                ]
+              }
+            }
+          ]
+        }
+      ],
+      "description": "Ummat IT House Lesson APIs requests. Endpoints and expected response status are documented on each request."
+    },
+    {
+      "name": "Product APIs",
+      "item": [
+        {
+          "name": "List products",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/api/products?sort=price_asc",
+            "description": "Implemented route: GET /api/products?sort=price_asc\nExpected HTTP status: 200.\nNo bearer token is required."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP status 200\", function () { pm.response.to.have.status(200); });",
+                  "pm.test(\"Response is JSON\", function () { pm.response.to.be.json; });",
+                  "pm.test(\"Response has a JSON object\", function () { pm.expect(pm.response.json()).to.be.an(\"object\"); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Admin list products",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{adminToken}}"
+              }
+            ],
+            "url": "{{baseUrl}}/api/products/admin/all",
+            "description": "Implemented route: GET /api/products/admin/all\nExpected HTTP status: 200.\nBearer token required (adminToken environment variable)."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP status 200\", function () { pm.response.to.have.status(200); });",
+                  "pm.test(\"Response is JSON\", function () { pm.response.to.be.json; });",
+                  "pm.test(\"Response has a JSON object\", function () { pm.expect(pm.response.json()).to.be.an(\"object\"); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Create product",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{adminToken}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/api/products",
+            "description": "Implemented route: POST /api/products\nExpected HTTP status: 201.\nBearer token required (adminToken environment variable).\nA sample JSON body is included.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Postman Product {{runTag}}\",\n  \"description\": \"Automated API test product record.\",\n  \"price\": 450,\n  \"images\": [\n    \"https://example.test/product.png\"\n  ],\n  \"category\": \"Prayer Mats\",\n  \"stockQuantity\": 20,\n  \"isAvailable\": true\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP status 201\", function () { pm.response.to.have.status(201); });",
+                  "pm.test(\"Response is JSON\", function () { pm.response.to.be.json; });",
+                  "pm.test(\"Response has a JSON object\", function () { pm.expect(pm.response.json()).to.be.an(\"object\"); });",
+                  "pm.environment.set(\"productId\", pm.response.json().product._id);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Read created product",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/api/products/{{productId}}",
+            "description": "Implemented route: GET /api/products/{{productId}}\nExpected HTTP status: 200.\nBearer token is optional."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP status 200\", function () { pm.response.to.have.status(200); });",
+                  "pm.test(\"Response is JSON\", function () { pm.response.to.be.json; });",
+                  "pm.test(\"Response has a JSON object\", function () { pm.expect(pm.response.json()).to.be.an(\"object\"); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Update product",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{adminToken}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/api/products/{{productId}}",
+            "description": "Implemented route: PATCH /api/products/{{productId}}\nExpected HTTP status: 200.\nBearer token required (adminToken environment variable).\nA sample JSON body is included.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"price\": 500,\n  \"description\": \"Updated API test product\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP status 200\", function () { pm.response.to.have.status(200); });",
+                  "pm.test(\"Response is JSON\", function () { pm.response.to.be.json; });",
+                  "pm.test(\"Response has a JSON object\", function () { pm.expect(pm.response.json()).to.be.an(\"object\"); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Update product stock",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{adminToken}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/api/products/{{productId}}/stock",
+            "description": "Implemented route: PATCH /api/products/{{productId}}/stock\nExpected HTTP status: 200.\nBearer token required (adminToken environment variable).\nA sample JSON body is included.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"stockQuantity\": 25\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP status 200\", function () { pm.response.to.have.status(200); });",
+                  "pm.test(\"Response is JSON\", function () { pm.response.to.be.json; });",
+                  "pm.test(\"Response has a JSON object\", function () { pm.expect(pm.response.json()).to.be.an(\"object\"); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Create disposable product",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{adminToken}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/api/products",
+            "description": "Implemented route: POST /api/products\nExpected HTTP status: 201.\nBearer token required (adminToken environment variable).\nA sample JSON body is included.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Delete Test {{runTag}}\",\n  \"description\": \"Automated API test product record.\",\n  \"price\": 450,\n  \"images\": [\n    \"https://example.test/product.png\"\n  ],\n  \"category\": \"Prayer Mats\",\n  \"stockQuantity\": 20,\n  \"isAvailable\": true,\n  \"slug\": \"delete-product-{{runTag}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP status 201\", function () { pm.response.to.have.status(201); });",
+                  "pm.test(\"Response is JSON\", function () { pm.response.to.be.json; });",
+                  "pm.test(\"Response has a JSON object\", function () { pm.expect(pm.response.json()).to.be.an(\"object\"); });",
+                  "pm.environment.set(\"deleteProductId\", pm.response.json().product._id);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Create cart test product",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{adminToken}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/api/products",
+            "description": "Implemented route: POST /api/products\nExpected HTTP status: 201.\nBearer token required (adminToken environment variable).\nA sample JSON body is included.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Cart Test Product {{runTag}}\",\n  \"description\": \"Automated API test product record.\",\n  \"price\": 450,\n  \"images\": [\n    \"https://example.test/product.png\"\n  ],\n  \"category\": \"Prayer Mats\",\n  \"stockQuantity\": 20,\n  \"isAvailable\": true,\n  \"slug\": \"cart-product-{{runTag}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP status 201\", function () { pm.response.to.have.status(201); });",
+                  "pm.test(\"Response is JSON\", function () { pm.response.to.be.json; });",
+                  "pm.test(\"Response has a JSON object\", function () { pm.expect(pm.response.json()).to.be.an(\"object\"); });",
+                  "pm.environment.set(\"cartProductId\", pm.response.json().product._id);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Delete disposable product",
+          "request": {
+            "method": "DELETE",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{adminToken}}"
+              }
+            ],
+            "url": "{{baseUrl}}/api/products/{{deleteProductId}}",
+            "description": "Implemented route: DELETE /api/products/{{deleteProductId}}\nExpected HTTP status: 200.\nBearer token required (adminToken environment variable)."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP status 200\", function () { pm.response.to.have.status(200); });",
+                  "pm.test(\"Response is JSON\", function () { pm.response.to.be.json; });",
+                  "pm.test(\"Response has a JSON object\", function () { pm.expect(pm.response.json()).to.be.an(\"object\"); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Reject invalid product id",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/api/products/not-a-mongo-id",
+            "description": "Implemented route: GET /api/products/not-a-mongo-id\nExpected HTTP status: 400.\nNo bearer token is required."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP status 400\", function () { pm.response.to.have.status(400); });",
+                  "pm.test(\"Response is JSON\", function () { pm.response.to.be.json; });",
+                  "pm.test(\"Response has a JSON object\", function () { pm.expect(pm.response.json()).to.be.an(\"object\"); });"
+                ]
+              }
+            }
+          ]
+        }
+      ],
+      "description": "Ummat IT House Product APIs requests. Endpoints and expected response status are documented on each request."
+    },
+    {
+      "name": "Cart APIs",
+      "item": [
+        {
+          "name": "Add product to cart",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{studentToken}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/api/cart/items",
+            "description": "Implemented route: POST /api/cart/items\nExpected HTTP status: 200.\nBearer token required (studentToken environment variable).\nA sample JSON body is included.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"productId\": \"{{productId}}\",\n  \"quantity\": 2\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP status 200\", function () { pm.response.to.have.status(200); });",
+                  "pm.test(\"Response is JSON\", function () { pm.response.to.be.json; });",
+                  "pm.test(\"Response has a JSON object\", function () { pm.expect(pm.response.json()).to.be.an(\"object\"); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Get cart",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{studentToken}}"
+              }
+            ],
+            "url": "{{baseUrl}}/api/cart",
+            "description": "Implemented route: GET /api/cart\nExpected HTTP status: 200.\nBearer token required (studentToken environment variable)."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP status 200\", function () { pm.response.to.have.status(200); });",
+                  "pm.test(\"Response is JSON\", function () { pm.response.to.be.json; });",
+                  "pm.test(\"Response has a JSON object\", function () { pm.expect(pm.response.json()).to.be.an(\"object\"); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Update cart quantity",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{studentToken}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/api/cart/items/{{productId}}",
+            "description": "Implemented route: PATCH /api/cart/items/{{productId}}\nExpected HTTP status: 200.\nBearer token required (studentToken environment variable).\nA sample JSON body is included.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"quantity\": 3\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP status 200\", function () { pm.response.to.have.status(200); });",
+                  "pm.test(\"Response is JSON\", function () { pm.response.to.be.json; });",
+                  "pm.test(\"Response has a JSON object\", function () { pm.expect(pm.response.json()).to.be.an(\"object\"); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Add cart test product",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{studentToken}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/api/cart/items",
+            "description": "Implemented route: POST /api/cart/items\nExpected HTTP status: 200.\nBearer token required (studentToken environment variable).\nA sample JSON body is included.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"productId\": \"{{cartProductId}}\",\n  \"quantity\": 1\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP status 200\", function () { pm.response.to.have.status(200); });",
+                  "pm.test(\"Response is JSON\", function () { pm.response.to.be.json; });",
+                  "pm.test(\"Response has a JSON object\", function () { pm.expect(pm.response.json()).to.be.an(\"object\"); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Remove cart test product",
+          "request": {
+            "method": "DELETE",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{studentToken}}"
+              }
+            ],
+            "url": "{{baseUrl}}/api/cart/items/{{cartProductId}}",
+            "description": "Implemented route: DELETE /api/cart/items/{{cartProductId}}\nExpected HTTP status: 200.\nBearer token required (studentToken environment variable)."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP status 200\", function () { pm.response.to.have.status(200); });",
+                  "pm.test(\"Response is JSON\", function () { pm.response.to.be.json; });",
+                  "pm.test(\"Response has a JSON object\", function () { pm.expect(pm.response.json()).to.be.an(\"object\"); });"
+                ]
+              }
+            }
+          ]
+        }
+      ],
+      "description": "Ummat IT House Cart APIs requests. Endpoints and expected response status are documented on each request."
+    },
+    {
+      "name": "Order APIs",
+      "item": [
+        {
+          "name": "Place cash-on-delivery order",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{studentToken}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/api/orders",
+            "description": "Implemented route: POST /api/orders\nExpected HTTP status: 201.\nBearer token is optional (studentToken is included when available).\nA sample JSON body is included.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"customerName\": \"Postman Test Student\",\n  \"email\": \"{{studentEmail}}\",\n  \"phone\": \"+920000000003\",\n  \"deliveryAddress\": {\n    \"country\": \"Pakistan\",\n    \"city\": \"Test City\",\n    \"postalCode\": \"00000\",\n    \"street\": \"Test Street 1\"\n  },\n  \"items\": [\n    {\n      \"productId\": \"{{productId}}\",\n      \"quantity\": 1\n    }\n  ],\n  \"paymentMethod\": \"cod\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP status 201\", function () { pm.response.to.have.status(201); });",
+                  "pm.test(\"Response is JSON\", function () { pm.response.to.be.json; });",
+                  "pm.test(\"Response has a JSON object\", function () { pm.expect(pm.response.json()).to.be.an(\"object\"); });",
+                  "pm.environment.set(\"orderId\", pm.response.json().order._id);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "List my orders",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{studentToken}}"
+              }
+            ],
+            "url": "{{baseUrl}}/api/orders/mine",
+            "description": "Implemented route: GET /api/orders/mine\nExpected HTTP status: 200.\nBearer token required (studentToken environment variable)."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP status 200\", function () { pm.response.to.have.status(200); });",
+                  "pm.test(\"Response is JSON\", function () { pm.response.to.be.json; });",
+                  "pm.test(\"Response has a JSON object\", function () { pm.expect(pm.response.json()).to.be.an(\"object\"); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Read own order",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{studentToken}}"
+              }
+            ],
+            "url": "{{baseUrl}}/api/orders/mine/{{orderId}}",
+            "description": "Implemented route: GET /api/orders/mine/{{orderId}}\nExpected HTTP status: 200.\nBearer token required (studentToken environment variable)."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP status 200\", function () { pm.response.to.have.status(200); });",
+                  "pm.test(\"Response is JSON\", function () { pm.response.to.be.json; });",
+                  "pm.test(\"Response has a JSON object\", function () { pm.expect(pm.response.json()).to.be.an(\"object\"); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Admin list orders",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{adminToken}}"
+              }
+            ],
+            "url": "{{baseUrl}}/api/orders/admin/all",
+            "description": "Implemented route: GET /api/orders/admin/all\nExpected HTTP status: 200.\nBearer token required (adminToken environment variable)."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP status 200\", function () { pm.response.to.have.status(200); });",
+                  "pm.test(\"Response is JSON\", function () { pm.response.to.be.json; });",
+                  "pm.test(\"Response has a JSON object\", function () { pm.expect(pm.response.json()).to.be.an(\"object\"); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Admin read order",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{adminToken}}"
+              }
+            ],
+            "url": "{{baseUrl}}/api/orders/admin/{{orderId}}",
+            "description": "Implemented route: GET /api/orders/admin/{{orderId}}\nExpected HTTP status: 200.\nBearer token required (adminToken environment variable)."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP status 200\", function () { pm.response.to.have.status(200); });",
+                  "pm.test(\"Response is JSON\", function () { pm.response.to.be.json; });",
+                  "pm.test(\"Response has a JSON object\", function () { pm.expect(pm.response.json()).to.be.an(\"object\"); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Update order status",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{adminToken}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/api/orders/admin/{{orderId}}",
+            "description": "Implemented route: PATCH /api/orders/admin/{{orderId}}\nExpected HTTP status: 200.\nBearer token required (adminToken environment variable).\nA sample JSON body is included.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"status\": \"processing\",\n  \"paymentStatus\": \"pending\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP status 200\", function () { pm.response.to.have.status(200); });",
+                  "pm.test(\"Response is JSON\", function () { pm.response.to.be.json; });",
+                  "pm.test(\"Response has a JSON object\", function () { pm.expect(pm.response.json()).to.be.an(\"object\"); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Reject paid state without verification",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{adminToken}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/api/orders/admin/{{orderId}}",
+            "description": "Implemented route: PATCH /api/orders/admin/{{orderId}}\nExpected HTTP status: 400.\nBearer token required (adminToken environment variable).\nA sample JSON body is included.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"paymentStatus\": \"paid\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP status 400\", function () { pm.response.to.have.status(400); });",
+                  "pm.test(\"Response is JSON\", function () { pm.response.to.be.json; });",
+                  "pm.test(\"Response has a JSON object\", function () { pm.expect(pm.response.json()).to.be.an(\"object\"); });"
+                ]
+              }
+            }
+          ]
+        }
+      ],
+      "description": "Ummat IT House Order APIs requests. Endpoints and expected response status are documented on each request."
+    },
+    {
+      "name": "Contact APIs",
+      "item": [
+        {
+          "name": "Submit contact inquiry",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/api/contact",
+            "description": "Implemented route: POST /api/contact\nExpected HTTP status: 201.\nNo bearer token is required.\nA sample JSON body is included.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Postman Test Contact\",\n  \"email\": \"{{studentEmail}}\",\n  \"phone\": \"+920000000004\",\n  \"subject\": \"API test {{runTag}}\",\n  \"message\": \"This is a clearly labeled Postman API storage test inquiry.\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP status 201\", function () { pm.response.to.have.status(201); });",
+                  "pm.test(\"Response is JSON\", function () { pm.response.to.be.json; });",
+                  "pm.test(\"Response has a JSON object\", function () { pm.expect(pm.response.json()).to.be.an(\"object\"); });",
+                  "pm.environment.set(\"contactId\", pm.response.json().contact.id);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Reject invalid contact email",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/api/contact",
+            "description": "Implemented route: POST /api/contact\nExpected HTTP status: 400.\nNo bearer token is required.\nA sample JSON body is included.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Bad Email Test\",\n  \"email\": \"invalid-email\",\n  \"subject\": \"Validation\",\n  \"message\": \"This is a clearly labeled validation test message.\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP status 400\", function () { pm.response.to.have.status(400); });",
+                  "pm.test(\"Response is JSON\", function () { pm.response.to.be.json; });",
+                  "pm.test(\"Response has a JSON object\", function () { pm.expect(pm.response.json()).to.be.an(\"object\"); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Reject missing contact fields",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/api/contact",
+            "description": "Implemented route: POST /api/contact\nExpected HTTP status: 400.\nNo bearer token is required.\nA sample JSON body is included.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Missing Fields Test\",\n  \"email\": \"{{studentEmail}}\",\n  \"subject\": \"Missing message\",\n  \"message\": \"\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP status 400\", function () { pm.response.to.have.status(400); });",
+                  "pm.test(\"Response is JSON\", function () { pm.response.to.be.json; });",
+                  "pm.test(\"Response has a JSON object\", function () { pm.expect(pm.response.json()).to.be.an(\"object\"); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Admin list inquiries",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{adminToken}}"
+              }
+            ],
+            "url": "{{baseUrl}}/api/contact",
+            "description": "Implemented route: GET /api/contact\nExpected HTTP status: 200.\nBearer token required (adminToken environment variable)."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP status 200\", function () { pm.response.to.have.status(200); });",
+                  "pm.test(\"Response is JSON\", function () { pm.response.to.be.json; });",
+                  "pm.test(\"Response has a JSON object\", function () { pm.expect(pm.response.json()).to.be.an(\"object\"); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Update inquiry status",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{adminToken}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/api/contact/{{contactId}}",
+            "description": "Implemented route: PATCH /api/contact/{{contactId}}\nExpected HTTP status: 200.\nBearer token required (adminToken environment variable).\nA sample JSON body is included.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"status\": \"in_progress\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP status 200\", function () { pm.response.to.have.status(200); });",
+                  "pm.test(\"Response is JSON\", function () { pm.response.to.be.json; });",
+                  "pm.test(\"Response has a JSON object\", function () { pm.expect(pm.response.json()).to.be.an(\"object\"); });"
+                ]
+              }
+            }
+          ]
+        }
+      ],
+      "description": "Ummat IT House Contact APIs requests. Endpoints and expected response status are documented on each request."
+    },
+    {
+      "name": "Content APIs",
+      "item": [
+        {
+          "name": "FAQs",
+          "item": [
+            {
+              "name": "List published FAQs",
+              "request": {
+                "method": "GET",
+                "header": [],
+                "url": "{{baseUrl}}/api/faqs",
+                "description": "Implemented route: GET /api/faqs\nExpected HTTP status: 200.\nNo bearer token is required."
+              },
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "pm.test(\"HTTP status 200\", function () { pm.response.to.have.status(200); });",
+                      "pm.test(\"Response is JSON\", function () { pm.response.to.be.json; });",
+                      "pm.test(\"Response has a JSON object\", function () { pm.expect(pm.response.json()).to.be.an(\"object\"); });"
+                    ]
+                  }
+                }
+              ]
+            },
+            {
+              "name": "Admin list FAQs",
+              "request": {
+                "method": "GET",
+                "header": [
+                  {
+                    "key": "Authorization",
+                    "value": "Bearer {{adminToken}}"
+                  }
+                ],
+                "url": "{{baseUrl}}/api/faqs/admin/all",
+                "description": "Implemented route: GET /api/faqs/admin/all\nExpected HTTP status: 200.\nBearer token required (adminToken environment variable)."
+              },
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "pm.test(\"HTTP status 200\", function () { pm.response.to.have.status(200); });",
+                      "pm.test(\"Response is JSON\", function () { pm.response.to.be.json; });",
+                      "pm.test(\"Response has a JSON object\", function () { pm.expect(pm.response.json()).to.be.an(\"object\"); });"
+                    ]
+                  }
+                }
+              ]
+            },
+            {
+              "name": "Create FAQ",
+              "request": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Authorization",
+                    "value": "Bearer {{adminToken}}"
+                  },
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "url": "{{baseUrl}}/api/faqs",
+                "description": "Implemented route: POST /api/faqs\nExpected HTTP status: 201.\nBearer token required (adminToken environment variable).\nA sample JSON body is included.",
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"question\": \"Postman test question {{runTag}}?\",\n  \"answer\": \"Postman test answer stored in MongoDB.\",\n  \"category\": \"API Tests\",\n  \"order\": 999,\n  \"isPublished\": true\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                }
+              },
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "pm.test(\"HTTP status 201\", function () { pm.response.to.have.status(201); });",
+                      "pm.test(\"Response is JSON\", function () { pm.response.to.be.json; });",
+                      "pm.test(\"Response has a JSON object\", function () { pm.expect(pm.response.json()).to.be.an(\"object\"); });",
+                      "pm.environment.set(\"faqId\", pm.response.json().faq._id);"
+                    ]
+                  }
+                }
+              ]
+            },
+            {
+              "name": "Update FAQ",
+              "request": {
+                "method": "PATCH",
+                "header": [
+                  {
+                    "key": "Authorization",
+                    "value": "Bearer {{adminToken}}"
+                  },
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "url": "{{baseUrl}}/api/faqs/{{faqId}}",
+                "description": "Implemented route: PATCH /api/faqs/{{faqId}}\nExpected HTTP status: 200.\nBearer token required (adminToken environment variable).\nA sample JSON body is included.",
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"answer\": \"Updated Postman test answer.\"\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                }
+              },
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "pm.test(\"HTTP status 200\", function () { pm.response.to.have.status(200); });",
+                      "pm.test(\"Response is JSON\", function () { pm.response.to.be.json; });",
+                      "pm.test(\"Response has a JSON object\", function () { pm.expect(pm.response.json()).to.be.an(\"object\"); });"
+                    ]
+                  }
+                }
+              ]
+            },
+            {
+              "name": "Public FAQ list returns created record",
+              "request": {
+                "method": "GET",
+                "header": [],
+                "url": "{{baseUrl}}/api/faqs",
+                "description": "Implemented route: GET /api/faqs\nExpected HTTP status: 200.\nNo bearer token is required."
+              },
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "pm.test(\"HTTP status 200\", function () { pm.response.to.have.status(200); });",
+                      "pm.test(\"Response is JSON\", function () { pm.response.to.be.json; });",
+                      "pm.test(\"Response has a JSON object\", function () { pm.expect(pm.response.json()).to.be.an(\"object\"); });"
+                    ]
+                  }
+                }
+              ]
+            },
+            {
+              "name": "Create disposable FAQ for delete test",
+              "request": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Authorization",
+                    "value": "Bearer {{adminToken}}"
+                  },
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "url": "{{baseUrl}}/api/faqs",
+                "description": "Implemented route: POST /api/faqs\nExpected HTTP status: 201.\nBearer token required (adminToken environment variable).\nA sample JSON body is included.",
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"question\": \"Delete test FAQ {{runTag}}?\",\n  \"answer\": \"Disposable test record.\",\n  \"category\": \"API Tests\",\n  \"order\": 1000,\n  \"isPublished\": true\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                }
+              },
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "pm.test(\"HTTP status 201\", function () { pm.response.to.have.status(201); });",
+                      "pm.test(\"Response is JSON\", function () { pm.response.to.be.json; });",
+                      "pm.test(\"Response has a JSON object\", function () { pm.expect(pm.response.json()).to.be.an(\"object\"); });",
+                      "pm.environment.set(\"deleteFaqId\", pm.response.json().faq._id);"
+                    ]
+                  }
+                }
+              ]
+            },
+            {
+              "name": "Delete disposable FAQ",
+              "request": {
+                "method": "DELETE",
+                "header": [
+                  {
+                    "key": "Authorization",
+                    "value": "Bearer {{adminToken}}"
+                  }
+                ],
+                "url": "{{baseUrl}}/api/faqs/{{deleteFaqId}}",
+                "description": "Implemented route: DELETE /api/faqs/{{deleteFaqId}}\nExpected HTTP status: 200.\nBearer token required (adminToken environment variable)."
+              },
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "pm.test(\"HTTP status 200\", function () { pm.response.to.have.status(200); });",
+                      "pm.test(\"Response is JSON\", function () { pm.response.to.be.json; });",
+                      "pm.test(\"Response has a JSON object\", function () { pm.expect(pm.response.json()).to.be.an(\"object\"); });"
+                    ]
+                  }
+                }
+              ]
+            }
+          ],
+          "description": "Ummat IT House FAQs requests. Endpoints and expected response status are documented on each request."
+        },
+        {
+          "name": "Testimonials",
+          "item": [
+            {
+              "name": "List published testimonials",
+              "request": {
+                "method": "GET",
+                "header": [],
+                "url": "{{baseUrl}}/api/testimonials",
+                "description": "Implemented route: GET /api/testimonials\nExpected HTTP status: 200.\nNo bearer token is required."
+              },
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "pm.test(\"HTTP status 200\", function () { pm.response.to.have.status(200); });",
+                      "pm.test(\"Response is JSON\", function () { pm.response.to.be.json; });",
+                      "pm.test(\"Response has a JSON object\", function () { pm.expect(pm.response.json()).to.be.an(\"object\"); });"
+                    ]
+                  }
+                }
+              ]
+            },
+            {
+              "name": "Admin list testimonials",
+              "request": {
+                "method": "GET",
+                "header": [
+                  {
+                    "key": "Authorization",
+                    "value": "Bearer {{adminToken}}"
+                  }
+                ],
+                "url": "{{baseUrl}}/api/testimonials/admin/all",
+                "description": "Implemented route: GET /api/testimonials/admin/all\nExpected HTTP status: 200.\nBearer token required (adminToken environment variable)."
+              },
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "pm.test(\"HTTP status 200\", function () { pm.response.to.have.status(200); });",
+                      "pm.test(\"Response is JSON\", function () { pm.response.to.be.json; });",
+                      "pm.test(\"Response has a JSON object\", function () { pm.expect(pm.response.json()).to.be.an(\"object\"); });"
+                    ]
+                  }
+                }
+              ]
+            },
+            {
+              "name": "Create testimonial",
+              "request": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Authorization",
+                    "value": "Bearer {{adminToken}}"
+                  },
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "url": "{{baseUrl}}/api/testimonials",
+                "description": "Implemented route: POST /api/testimonials\nExpected HTTP status: 201.\nBearer token required (adminToken environment variable).\nA sample JSON body is included.",
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"name\": \"Postman Test {{runTag}}\",\n  \"roleOrCourse\": \"API test {{runTag}}\",\n  \"quote\": \"Testimonial record {{runTag}} created for the API storage test.\",\n  \"rating\": 5,\n  \"isPublished\": true\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                }
+              },
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "pm.test(\"HTTP status 201\", function () { pm.response.to.have.status(201); });",
+                      "pm.test(\"Response is JSON\", function () { pm.response.to.be.json; });",
+                      "pm.test(\"Response has a JSON object\", function () { pm.expect(pm.response.json()).to.be.an(\"object\"); });",
+                      "pm.environment.set(\"testimonialId\", pm.response.json().testimonial._id);"
+                    ]
+                  }
+                }
+              ]
+            },
+            {
+              "name": "Update testimonial",
+              "request": {
+                "method": "PATCH",
+                "header": [
+                  {
+                    "key": "Authorization",
+                    "value": "Bearer {{adminToken}}"
+                  },
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "url": "{{baseUrl}}/api/testimonials/{{testimonialId}}",
+                "description": "Implemented route: PATCH /api/testimonials/{{testimonialId}}\nExpected HTTP status: 200.\nBearer token required (adminToken environment variable).\nA sample JSON body is included.",
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"quote\": \"Updated API test testimonial {{runTag}}.\"\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                }
+              },
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "pm.test(\"HTTP status 200\", function () { pm.response.to.have.status(200); });",
+                      "pm.test(\"Response is JSON\", function () { pm.response.to.be.json; });",
+                      "pm.test(\"Response has a JSON object\", function () { pm.expect(pm.response.json()).to.be.an(\"object\"); });"
+                    ]
+                  }
+                }
+              ]
+            },
+            {
+              "name": "Public testimonial list returns created record",
+              "request": {
+                "method": "GET",
+                "header": [],
+                "url": "{{baseUrl}}/api/testimonials",
+                "description": "Implemented route: GET /api/testimonials\nExpected HTTP status: 200.\nNo bearer token is required."
+              },
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "pm.test(\"HTTP status 200\", function () { pm.response.to.have.status(200); });",
+                      "pm.test(\"Response is JSON\", function () { pm.response.to.be.json; });",
+                      "pm.test(\"Response has a JSON object\", function () { pm.expect(pm.response.json()).to.be.an(\"object\"); });"
+                    ]
+                  }
+                }
+              ]
+            },
+            {
+              "name": "Create disposable testimonial",
+              "request": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Authorization",
+                    "value": "Bearer {{adminToken}}"
+                  },
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "url": "{{baseUrl}}/api/testimonials",
+                "description": "Implemented route: POST /api/testimonials\nExpected HTTP status: 201.\nBearer token required (adminToken environment variable).\nA sample JSON body is included.",
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"name\": \"Delete Test {{runTag}}\",\n  \"roleOrCourse\": \"Disposable API test {{runTag}}\",\n  \"quote\": \"Temporary testimonial.\",\n  \"rating\": 3,\n  \"isPublished\": true\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                }
+              },
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "pm.test(\"HTTP status 201\", function () { pm.response.to.have.status(201); });",
+                      "pm.test(\"Response is JSON\", function () { pm.response.to.be.json; });",
+                      "pm.test(\"Response has a JSON object\", function () { pm.expect(pm.response.json()).to.be.an(\"object\"); });",
+                      "pm.environment.set(\"deleteTestimonialId\", pm.response.json().testimonial._id);"
+                    ]
+                  }
+                }
+              ]
+            },
+            {
+              "name": "Delete disposable testimonial",
+              "request": {
+                "method": "DELETE",
+                "header": [
+                  {
+                    "key": "Authorization",
+                    "value": "Bearer {{adminToken}}"
+                  }
+                ],
+                "url": "{{baseUrl}}/api/testimonials/{{deleteTestimonialId}}",
+                "description": "Implemented route: DELETE /api/testimonials/{{deleteTestimonialId}}\nExpected HTTP status: 200.\nBearer token required (adminToken environment variable)."
+              },
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "pm.test(\"HTTP status 200\", function () { pm.response.to.have.status(200); });",
+                      "pm.test(\"Response is JSON\", function () { pm.response.to.be.json; });",
+                      "pm.test(\"Response has a JSON object\", function () { pm.expect(pm.response.json()).to.be.an(\"object\"); });"
+                    ]
+                  }
+                }
+              ]
+            }
+          ],
+          "description": "Ummat IT House Testimonials requests. Endpoints and expected response status are documented on each request."
+        }
+      ],
+      "description": "Ummat IT House Content APIs requests. Endpoints and expected response status are documented on each request."
+    },
+    {
+      "name": "Admin APIs",
+      "item": [
+        {
+          "name": "Admin dashboard statistics",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{adminToken}}"
+              }
+            ],
+            "url": "{{baseUrl}}/api/admin/dashboard",
+            "description": "Implemented route: GET /api/admin/dashboard\nExpected HTTP status: 200.\nBearer token required (adminToken environment variable)."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP status 200\", function () { pm.response.to.have.status(200); });",
+                  "pm.test(\"Response is JSON\", function () { pm.response.to.be.json; });",
+                  "pm.test(\"Response has a JSON object\", function () { pm.expect(pm.response.json()).to.be.an(\"object\"); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "List student users",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{adminToken}}"
+              }
+            ],
+            "url": "{{baseUrl}}/api/admin/users?role=student",
+            "description": "Implemented route: GET /api/admin/users?role=student\nExpected HTTP status: 200.\nBearer token required (adminToken environment variable)."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP status 200\", function () { pm.response.to.have.status(200); });",
+                  "pm.test(\"Response is JSON\", function () { pm.response.to.be.json; });",
+                  "pm.test(\"Response has a JSON object\", function () { pm.expect(pm.response.json()).to.be.an(\"object\"); });",
+                  "pm.environment.set(\"userId\", pm.response.json().users.find((user) => user.email === pm.environment.get(\"studentEmail\"))?._id || \"\");"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Change test student role",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{adminToken}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/api/admin/users/{{userId}}",
+            "description": "Implemented route: PATCH /api/admin/users/{{userId}}\nExpected HTTP status: 200.\nBearer token required (adminToken environment variable).\nA sample JSON body is included.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"role\": \"customer\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP status 200\", function () { pm.response.to.have.status(200); });",
+                  "pm.test(\"Response is JSON\", function () { pm.response.to.be.json; });",
+                  "pm.test(\"Response has a JSON object\", function () { pm.expect(pm.response.json()).to.be.an(\"object\"); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Restore test student role",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{adminToken}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/api/admin/users/{{userId}}",
+            "description": "Implemented route: PATCH /api/admin/users/{{userId}}\nExpected HTTP status: 200.\nBearer token required (adminToken environment variable).\nA sample JSON body is included.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"role\": \"student\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP status 200\", function () { pm.response.to.have.status(200); });",
+                  "pm.test(\"Response is JSON\", function () { pm.response.to.be.json; });",
+                  "pm.test(\"Response has a JSON object\", function () { pm.expect(pm.response.json()).to.be.an(\"object\"); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Reject invalid role",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{adminToken}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/api/admin/users/{{userId}}",
+            "description": "Implemented route: PATCH /api/admin/users/{{userId}}\nExpected HTTP status: 400.\nBearer token required (adminToken environment variable).\nA sample JSON body is included.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"role\": \"superuser\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP status 400\", function () { pm.response.to.have.status(400); });",
+                  "pm.test(\"Response is JSON\", function () { pm.response.to.be.json; });",
+                  "pm.test(\"Response has a JSON object\", function () { pm.expect(pm.response.json()).to.be.an(\"object\"); });"
+                ]
+              }
+            }
+          ]
+        }
+      ],
+      "description": "Ummat IT House Admin APIs requests. Endpoints and expected response status are documented on each request."
+    },
+    {
+      "name": "Health APIs",
+      "item": [
+        {
+          "name": "Root status",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/",
+            "description": "Implemented route: GET /\nExpected HTTP status: 200.\nNo bearer token is required."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP status 200\", function () { pm.response.to.have.status(200); });",
+                  "pm.test(\"Response is JSON\", function () { pm.response.to.be.json; });",
+                  "pm.test(\"Response has a JSON object\", function () { pm.expect(pm.response.json()).to.be.an(\"object\"); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Database health",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/api/health",
+            "description": "Implemented route: GET /api/health\nExpected HTTP status: 200.\nNo bearer token is required."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP status 200\", function () { pm.response.to.have.status(200); });",
+                  "pm.test(\"Response is JSON\", function () { pm.response.to.be.json; });",
+                  "pm.test(\"Response has a JSON object\", function () { pm.expect(pm.response.json()).to.be.an(\"object\"); });"
+                ]
+              }
+            }
+          ]
+        }
+      ],
+      "description": "Ummat IT House Health APIs requests. Endpoints and expected response status are documented on each request."
+    }
+  ]
+}

@@ -1,0 +1,12 @@
+const express = require("express");
+const auth = require("../middleware/authMiddleware");
+const admin = require("../middleware/adminMiddleware");
+const controller = require("../controllers/enrollmentController");
+const router = express.Router();
+router.post("/", auth, controller.enroll);
+router.get("/dashboard", auth, controller.dashboard);
+router.get("/mine", auth, controller.myEnrollments);
+router.post("/:id/lessons/:lessonId/complete", auth, controller.completeLesson);
+router.get("/", auth, admin, controller.listEnrollments);
+router.patch("/:id", auth, admin, controller.updateEnrollment);
+module.exports = router;

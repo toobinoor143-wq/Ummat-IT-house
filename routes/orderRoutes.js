@@ -1,0 +1,13 @@
+const express = require("express");
+const auth = require("../middleware/authMiddleware");
+const optionalAuth = require("../middleware/optionalAuthMiddleware");
+const admin = require("../middleware/adminMiddleware");
+const controller = require("../controllers/orderController");
+const router = express.Router();
+router.post("/", optionalAuth, controller.createOrder);
+router.get("/mine", auth, controller.myOrders);
+router.get("/mine/:id", auth, controller.getMyOrder);
+router.get("/admin/all", auth, admin, controller.adminList);
+router.get("/admin/:id", auth, admin, controller.adminGet);
+router.patch("/admin/:id", auth, admin, controller.adminUpdate);
+module.exports = router;

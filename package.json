@@ -1,0 +1,26 @@
+{
+  "name": "backend",
+  "version": "1.0.0",
+  "description": "REST API for Ummat IT House",
+  "main": "server.js",
+  "scripts": {
+    "dev": "nodemon --watch server.js --watch app.js --watch config --watch controllers --watch routes --watch middleware --watch models --watch utils --ext js,json server.js",
+    "start": "node server.js",
+    "admin:create": "node scripts/createAdmin.js"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "type": "commonjs",
+  "dependencies": {
+    "bcryptjs": "^3.0.3",
+    "cors": "^2.8.6",
+    "dotenv": "^18.0.10",
+    "express": "^5.3.0",
+    "jsonwebtoken": "^9.0.3",
+    "mongoose": "^9.13.1"
+  },
+  "devDependencies": {
+    "nodemon": "^3.1.14"
+  }
+}

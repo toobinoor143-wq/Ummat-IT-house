@@ -1,0 +1,85 @@
+{
+  "info": {
+    "name": "Ummat IT House",
+    "description": "Requests for the live local API. Set up MongoDB and an admin account before using protected requests. No mocked responses are used.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    { "key": "baseUrl", "value": "http://localhost:5000" },
+    { "key": "token", "value": "" },
+    { "key": "adminToken", "value": "" },
+    { "key": "adminEmail", "value": "" },
+    { "key": "adminPassword", "value": "" },
+    { "key": "courseId", "value": "" },
+    { "key": "enrollmentId", "value": "" },
+    { "key": "lessonId", "value": "" },
+    { "key": "productId", "value": "" },
+    { "key": "orderId", "value": "" },
+    { "key": "contactId", "value": "" },
+    { "key": "userId", "value": "" },
+    { "key": "faqId", "value": "" },
+    { "key": "testimonialId", "value": "" }
+  ],
+  "item": [
+    {
+      "name": "Setup and authentication",
+      "item": [
+        { "name": "Health", "request": { "method": "GET", "url": "{{baseUrl}}/api/health" } },
+        { "name": "Register student", "event": [{ "listen": "test", "script": { "exec": ["if (pm.response.code === 201) { pm.collectionVariables.set('token', pm.response.json().token); }"], "type": "text/javascript" } }], "request": { "method": "POST", "header": [{ "key": "Content-Type", "value": "application/json" }], "body": { "mode": "raw", "raw": "{\n  \"name\": \"Student Example\",\n  \"email\": \"student@example.com\",\n  \"phone\": \"+923001234567\",\n  \"password\": \"Choose-a-long-password\",\n  \"role\": \"student\"\n}" }, "url": "{{baseUrl}}/api/auth/register" } },
+        { "name": "Login student", "event": [{ "listen": "test", "script": { "exec": ["if (pm.response.code === 200) { pm.collectionVariables.set('token', pm.response.json().token); }"], "type": "text/javascript" } }], "request": { "method": "POST", "header": [{ "key": "Content-Type", "value": "application/json" }], "body": { "mode": "raw", "raw": "{\n  \"email\": \"student@example.com\",\n  \"password\": \"Choose-a-long-password\"\n}" }, "url": "{{baseUrl}}/api/auth/login" } },
+        { "name": "Login admin (set collection variables first)", "event": [{ "listen": "test", "script": { "exec": ["if (pm.response.code === 200) { pm.collectionVariables.set('adminToken', pm.response.json().token); }"], "type": "text/javascript" } }], "request": { "method": "POST", "header": [{ "key": "Content-Type", "value": "application/json" }], "body": { "mode": "raw", "raw": "{\n  \"email\": \"{{adminEmail}}\",\n  \"password\": \"{{adminPassword}}\"\n}" }, "url": "{{baseUrl}}/api/auth/login" } },
+        { "name": "Profile", "request": { "method": "GET", "header": [{ "key": "Authorization", "value": "Bearer {{token}}" }], "url": "{{baseUrl}}/api/auth/profile" } },
+        { "name": "Update profile", "request": { "method": "PATCH", "header": [{ "key": "Authorization", "value": "Bearer {{token}}" }, { "key": "Content-Type", "value": "application/json" }], "body": { "mode": "raw", "raw": "{\"name\":\"Updated Student\",\"phone\":\"+923001234567\"}" }, "url": "{{baseUrl}}/api/auth/profile" } },
+        { "name": "Forgot password", "request": { "method": "POST", "header": [{ "key": "Content-Type", "value": "application/json" }], "body": { "mode": "raw", "raw": "{\"email\":\"student@example.com\"}" }, "url": "{{baseUrl}}/api/auth/forgot-password" } },
+        { "name": "Reset password", "request": { "method": "POST", "header": [{ "key": "Content-Type", "value": "application/json" }], "body": { "mode": "raw", "raw": "{\"token\":\"paste-developmentResetToken-here\",\"password\":\"A-new-long-password\"}" }, "url": "{{baseUrl}}/api/auth/reset-password" } },
+        { "name": "Logout", "request": { "method": "POST", "header": [{ "key": "Authorization", "value": "Bearer {{token}}" }], "url": "{{baseUrl}}/api/auth/logout" } }
+      ]
+    },
+    {
+      "name": "Courses and learning",
+      "item": [
+        { "name": "List courses", "request": { "method": "GET", "url": "{{baseUrl}}/api/courses?search=web&category=Web%20Development" } },
+        { "name": "Admin list courses", "request": { "method": "GET", "header": [{ "key": "Authorization", "value": "Bearer {{adminToken}}" }], "url": "{{baseUrl}}/api/courses/admin/all" } },
+        { "name": "Create course", "event": [{ "listen": "test", "script": { "exec": ["if (pm.response.code === 201) { pm.collectionVariables.set('courseId', pm.response.json().course._id); }"], "type": "text/javascript" } }], "request": { "method": "POST", "header": [{ "key": "Authorization", "value": "Bearer {{adminToken}}" }, { "key": "Content-Type", "value": "application/json" }], "body": { "mode": "raw", "raw": "{\n  \"title\": \"Web Development Fundamentals\",\n  \"description\": \"A practical introduction to web development.\",\n  \"category\": \"Web Development\",\n  \"price\": 15000,\n  \"duration\": \"8 weeks\",\n  \"level\": \"Beginner\",\n  \"instructor\": \"Instructor Name\",\n  \"syllabus\": [\"HTML\", \"CSS\", \"JavaScript\"],\n  \"isPublished\": true\n}" }, "url": "{{baseUrl}}/api/courses" } },
+        { "name": "Get course", "request": { "method": "GET", "url": "{{baseUrl}}/api/courses/{{courseId}}" } },
+        { "name": "Edit course", "request": { "method": "PATCH", "header": [{ "key": "Authorization", "value": "Bearer {{adminToken}}" }, { "key": "Content-Type", "value": "application/json" }], "body": { "mode": "raw", "raw": "{\"isPublished\":true,\"price\":16000}" }, "url": "{{baseUrl}}/api/courses/{{courseId}}" } },
+        { "name": "Enroll", "event": [{ "listen": "test", "script": { "exec": ["if (pm.response.code === 201) { pm.collectionVariables.set('enrollmentId', pm.response.json().enrollment._id); }"], "type": "text/javascript" } }], "request": { "method": "POST", "header": [{ "key": "Authorization", "value": "Bearer {{token}}" }, { "key": "Content-Type", "value": "application/json" }], "body": { "mode": "raw", "raw": "{\"courseId\":\"{{courseId}}\"}" }, "url": "{{baseUrl}}/api/enrollments" } },
+        { "name": "My enrollments", "request": { "method": "GET", "header": [{ "key": "Authorization", "value": "Bearer {{token}}" }], "url": "{{baseUrl}}/api/enrollments/mine" } },
+        { "name": "Student dashboard", "request": { "method": "GET", "header": [{ "key": "Authorization", "value": "Bearer {{token}}" }], "url": "{{baseUrl}}/api/enrollments/dashboard" } },
+        { "name": "Admin enrollments", "request": { "method": "GET", "header": [{ "key": "Authorization", "value": "Bearer {{adminToken}}" }], "url": "{{baseUrl}}/api/enrollments" } },
+        { "name": "Approve enrollment", "request": { "method": "PATCH", "header": [{ "key": "Authorization", "value": "Bearer {{adminToken}}" }, { "key": "Content-Type", "value": "application/json" }], "body": { "mode": "raw", "raw": "{\"status\":\"approved\"}" }, "url": "{{baseUrl}}/api/enrollments/{{enrollmentId}}" } },
+        { "name": "Create lesson", "event": [{ "listen": "test", "script": { "exec": ["if (pm.response.code === 201) { pm.collectionVariables.set('lessonId', pm.response.json().lesson._id); }"], "type": "text/javascript" } }], "request": { "method": "POST", "header": [{ "key": "Authorization", "value": "Bearer {{adminToken}}" }, { "key": "Content-Type", "value": "application/json" }], "body": { "mode": "raw", "raw": "{\"courseId\":\"{{courseId}}\",\"title\":\"Introduction\",\"order\":1,\"description\":\"First lesson\",\"isPublished\":true}" }, "url": "{{baseUrl}}/api/lessons" } },
+        { "name": "Course lessons", "request": { "method": "GET", "header": [{ "key": "Authorization", "value": "Bearer {{token}}" }], "url": "{{baseUrl}}/api/lessons/course/{{courseId}}" } },
+        { "name": "Complete lesson", "request": { "method": "POST", "header": [{ "key": "Authorization", "value": "Bearer {{token}}" }], "url": "{{baseUrl}}/api/enrollments/{{enrollmentId}}/lessons/{{lessonId}}/complete" } }
+      ]
+    },
+    {
+      "name": "Shop, cart, orders",
+      "item": [
+        { "name": "List products", "request": { "method": "GET", "url": "{{baseUrl}}/api/products?sort=price_asc" } },
+        { "name": "Create product", "event": [{ "listen": "test", "script": { "exec": ["if (pm.response.code === 201) { pm.collectionVariables.set('productId', pm.response.json().product._id); }"], "type": "text/javascript" } }], "request": { "method": "POST", "header": [{ "key": "Authorization", "value": "Bearer {{adminToken}}" }, { "key": "Content-Type", "value": "application/json" }], "body": { "mode": "raw", "raw": "{\"name\":\"Prayer Mat Example\",\"description\":\"Product description\",\"price\":2500,\"category\":\"Prayer Mats\",\"stockQuantity\":10,\"images\":[],\"isAvailable\":true}" }, "url": "{{baseUrl}}/api/products" } },
+        { "name": "Product detail", "request": { "method": "GET", "url": "{{baseUrl}}/api/products/{{productId}}" } },
+        { "name": "Add cart item", "request": { "method": "POST", "header": [{ "key": "Authorization", "value": "Bearer {{token}}" }, { "key": "Content-Type", "value": "application/json" }], "body": { "mode": "raw", "raw": "{\"productId\":\"{{productId}}\",\"quantity\":1}" }, "url": "{{baseUrl}}/api/cart/items" } },
+        { "name": "Get cart", "request": { "method": "GET", "header": [{ "key": "Authorization", "value": "Bearer {{token}}" }], "url": "{{baseUrl}}/api/cart" } },
+        { "name": "Update cart item", "request": { "method": "PATCH", "header": [{ "key": "Authorization", "value": "Bearer {{token}}" }, { "key": "Content-Type", "value": "application/json" }], "body": { "mode": "raw", "raw": "{\"quantity\":2}" }, "url": "{{baseUrl}}/api/cart/items/{{productId}}" } },
+        { "name": "Remove cart item", "request": { "method": "DELETE", "header": [{ "key": "Authorization", "value": "Bearer {{token}}" }], "url": "{{baseUrl}}/api/cart/items/{{productId}}" } },
+        { "name": "Place order", "event": [{ "listen": "test", "script": { "exec": ["if (pm.response.code === 201) { pm.collectionVariables.set('orderId', pm.response.json().order._id); }"], "type": "text/javascript" } }], "request": { "method": "POST", "header": [{ "key": "Authorization", "value": "Bearer {{token}}" }, { "key": "Content-Type", "value": "application/json" }], "body": { "mode": "raw", "raw": "{\n  \"customerName\": \"Student Example\",\n  \"email\": \"student@example.com\",\n  \"phone\": \"+923001234567\",\n  \"deliveryAddress\": {\"country\":\"Pakistan\",\"city\":\"Islamabad\",\"postalCode\":\"44000\",\"street\":\"House 1, Street 1\"},\n  \"items\": [{\"productId\":\"{{productId}}\",\"quantity\":1}],\n  \"paymentMethod\": \"cod\"\n}" }, "url": "{{baseUrl}}/api/orders" } },
+        { "name": "My orders", "request": { "method": "GET", "header": [{ "key": "Authorization", "value": "Bearer {{token}}" }], "url": "{{baseUrl}}/api/orders/mine" } },
+        { "name": "Admin orders", "request": { "method": "GET", "header": [{ "key": "Authorization", "value": "Bearer {{adminToken}}" }], "url": "{{baseUrl}}/api/orders/admin/all" } }
+      ]
+    },
+    {
+      "name": "Contact and content",
+      "item": [
+        { "name": "Submit inquiry", "event": [{ "listen": "test", "script": { "exec": ["if (pm.response.code === 201) { pm.collectionVariables.set('contactId', pm.response.json().contact.id); }"], "type": "text/javascript" } }], "request": { "method": "POST", "header": [{ "key": "Content-Type", "value": "application/json" }], "body": { "mode": "raw", "raw": "{\"name\":\"Example Person\",\"email\":\"person@example.com\",\"subject\":\"Course question\",\"message\":\"Please send me more information about the course.\"}" }, "url": "{{baseUrl}}/api/contact" } },
+        { "name": "Admin inquiries", "request": { "method": "GET", "header": [{ "key": "Authorization", "value": "Bearer {{adminToken}}" }], "url": "{{baseUrl}}/api/contact" } },
+        { "name": "Update inquiry", "request": { "method": "PATCH", "header": [{ "key": "Authorization", "value": "Bearer {{adminToken}}" }, { "key": "Content-Type", "value": "application/json" }], "body": { "mode": "raw", "raw": "{\"status\":\"in_progress\"}" }, "url": "{{baseUrl}}/api/contact/{{contactId}}" } },
+        { "name": "FAQs", "request": { "method": "GET", "url": "{{baseUrl}}/api/faqs" } },
+        { "name": "Create FAQ", "event": [{ "listen": "test", "script": { "exec": ["if (pm.response.code === 201) { pm.collectionVariables.set('faqId', pm.response.json().faq._id); }"], "type": "text/javascript" } }], "request": { "method": "POST", "header": [{ "key": "Authorization", "value": "Bearer {{adminToken}}" }, { "key": "Content-Type", "value": "application/json" }], "body": { "mode": "raw", "raw": "{\"question\":\"How do I enroll?\",\"answer\":\"Create an account and enroll from the course page.\",\"category\":\"Courses\",\"isPublished\":true}" }, "url": "{{baseUrl}}/api/faqs" } },
+        { "name": "Testimonials", "request": { "method": "GET", "url": "{{baseUrl}}/api/testimonials" } },
+        { "name": "Admin dashboard", "request": { "method": "GET", "header": [{ "key": "Authorization", "value": "Bearer {{adminToken}}" }], "url": "{{baseUrl}}/api/admin/dashboard" } },
+        { "name": "Admin users", "request": { "method": "GET", "header": [{ "key": "Authorization", "value": "Bearer {{adminToken}}" }], "url": "{{baseUrl}}/api/admin/users?role=student" } }
+      ]
+    }
+  ]
+}

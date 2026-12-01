@@ -1,0 +1,12 @@
+const express = require("express");
+const auth = require("../middleware/authMiddleware");
+const admin = require("../middleware/adminMiddleware");
+const controller = require("../controllers/courseController");
+const router = express.Router();
+router.get("/", controller.listCourses);
+router.get("/admin/all", auth, admin, controller.adminListCourses);
+router.get("/:id", controller.getCourse);
+router.post("/", auth, admin, controller.createCourse);
+router.patch("/:id", auth, admin, controller.updateCourse);
+router.delete("/:id", auth, admin, controller.deleteCourse);
+module.exports = router;
